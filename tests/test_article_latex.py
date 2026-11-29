@@ -1,7 +1,9 @@
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
+from lxml import etree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "article"))
 from latex_reader import LatexError, plain, read_article  # noqa: E402
@@ -130,3 +132,22 @@ def test_english_abstract_and_appendix(tmp_path):
     assert heading.number == "A" and "Robustez" in heading.text
     assert art.refs["ap:rob"] == "A"
     assert plain(art.runs(art.blocks[-1].text)) == "Ver o Apêndice\u00a0A."
+
+
+def test_header_notes_use_asterisks_in_docx(tmp_path):
+    build_docx = pytest.importorskip("build_docx")
+    (tmp_path / "refs.bib").write_text(BIB, encoding="utf-8")
+    tex = TEX.replace(r"\adicionarautor{Autor Dois}",
+                      "\\adicionarautor[Nota dois.]{Autor Dois}\n\\notaapresentacao{Artigo apresentado.}")
+    source, output = tmp_path / "artigo.tex", tmp_path / "artigo.docx"
+    source.write_text(tex, encoding="utf-8")
+    assert read_article(source).presentation == "Artigo apresentado."
+    build_docx.build(source, output)
+    with zipfile.ZipFile(output) as z:
+        document, footnotes = (etree.fromstring(z.read(f"word/{n}.xml")) for n in ("document", "footnotes"))
+    ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    refs = document.findall(".//w:footnoteReference", ns)
+    assert [r.get(f"{{{ns['w']}}}customMarkFollows") for r in refs] == ["1", "1"]   # fora da numeração
+    notes = [["".join(p.itertext()) for p in n.findall("w:p", ns)]
+             for n in footnotes.findall("w:footnote", ns) if int(n.get(f"{{{ns['w']}}}id")) > 0]
+    assert notes == [["* Nota um."], ["** Nota dois.", "Artigo apresentado."]]

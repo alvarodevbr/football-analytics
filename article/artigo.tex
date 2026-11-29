@@ -3,11 +3,13 @@
 \addbibresource{referencias.bib}
 \graphicspath{{../reports/figures/05_model_interpretation/}}
 
-\titulo{Previsão da variação do valor de mercado de jogadores das \textit{Big Five} europeias com
-  aprendizado de máquina explicável: evidências para a estratégia \textit{buy-low/sell-high}}
-\adicionarautor{Álvaro Teixeira de Araújo}
-\adicionarautor{Renan Almeida Ferreira}
-\orientacao{Orientadora}{Profa. Ma. Maria Eva Clemencia Fonseca Castro Silva}
+\titulo{PREVISÃO DA VARIAÇÃO DO VALOR DE MERCADO DE JOGADORES DAS \textit{BIG FIVE} EUROPEIAS 
+COM APRENDIZADO DE MÁQUINA EXPLICÁVEL:\textnormal{ evidências para a estratégia \textit{buy-low/sell-high}}}
+
+\adicionarautor[Bacharel em Engenharia de Software.]{Álvaro Teixeira de Araújo}
+\adicionarautor[Bacharel em Ciência da Computação.]{Renan Almeida Ferreira}
+\notaapresentacao{Artigo apresentado como Trabalho de Conclusão de Curso para obtenção do título de
+  Especialista em Inteligência Artificial.}
 \palavraschave{valor de mercado; futebol; aprendizado de máquina; SHAP; previsão.}
 \palavraschaveingles{market value; football; machine learning; SHAP; forecasting.}
 
@@ -18,25 +20,25 @@
 \begin{resumo}
 Clubes que adotam o modelo de \textit{player trading} precisam identificar, antes do mercado, os atletas que vão se valorizar.
 Este estudo avalia em que medida a variação do valor de mercado de jogadores de linha das cinco principais ligas europeias pode ser prevista uma e duas temporadas à frente ($T+1$ e $T+2$) com informação disponível ao fim da temporada de referência.
-Os dados vêm do FBref, do Understat, do Sofascore e do Transfermarkt, que também fornece o histórico de lesões, e somam 13.748 observações jogador–temporada de 5.007 atletas, de 2018/19 a 2024/25.
-Ficaram de fora os 10\% mais caros, cujo preço embute prêmios de superestrela, e quem jogou menos de 90 minutos na temporada.
-A validação usou janela expandida e protocolo pré-registrado.
-No teste, o modelo explicou 34\% da variância do log-retorno em $T+1$ e 38\% em $T+2$.
+Os dados são obtidos por meio de \textit{web scraping}, consultando e extraindo dados de fontes abertas como FBref, Sofascore, Understat e Transfermarkt. Ao todo, dados de 5.007 atletas foram obtidos entre as temporadas 2018/19 e 2024/25.
+Ficaram de fora os 10\% mais caros, cujo preço é um \textit{outlier} e exclui os atletas que já são superestrelas, já que eles não fazem parte do escopo da pesquisa. Além disso, quem jogou menos de 90 minutos ao longo de toda a temporada também foi excluído.
+Foram utilizadas janelas expandidas e protocolo pré-registrado para a validação, mostrando que o modelo explicou 34\% da variação do log-retorno em $T+1$ e 38\% em $T+2$.
 Na decisão de compra, 66\% do decil superior previsto em $T+1$ superou os 22,2\% necessários para cobrir custos de 10\% na compra e na venda, contra 21,7\% dos atletas do teste.
 A idade foi o principal determinante.
-Ainda assim, o desempenho em campo agregou poder preditivo ao Transfermarkt em $T+1$, sobretudo no auge da carreira, e modelos separados por categoria não superaram um modelo único.
+Mesmo assim, a perfomance em campo contribuiu com potencial preditivo ao Transfermarkt em $T+1$, sobretudo no auge da carreira, e modelos divididos por categoriam não vencem um modelo único.
 Em simulação líquida de custos, as carteiras do modelo superaram o acaso, o \textit{momentum} e a compra dos atletas mais jovens em todas as temporadas.
-O aprendizado de máquina explicável ajuda o clube a ordenar quem observar, e não a decidir quanto pagar por cada atleta.
+O aprendizado de máquina explicável indica ao clube quem observar, e não a determinar quanto pagar por cada jogador.
 \end{resumo}
 
 \begin{abstract}
 Clubs that follow a player-trading model must identify, ahead of the market, the players whose value will rise.
 This study assesses to what extent the change in market value of outfield players in the five major European leagues can be forecast one and two seasons ahead ($T+1$ and $T+2$) with information available at the end of the reference season.
-The data come from FBref, Understat, Sofascore and Transfermarkt, which also supplies injury histories, and comprise 13,748 player–season observations of 5,007 players from 2018/19 to 2024/25.
-The 10\% most valuable players, whose prices carry superstar premiums, and those who played fewer than 90 minutes in the season were excluded.
-Training and testing followed the calendar in an expanding window, and the protocol was registered before the test targets were opened.
-In the test seasons, the final model explained 34\% of the variance of the log-return at $T+1$ and 38\% at $T+2$.
-In the top predicted decile at $T+1$, 66\% of players gained more than the 22.2\% a club needs to cover 10\% buying and selling costs, against 21.7\% of all test players.
+The data were collected through web scraping of open sources such as FBref, Sofascore, Understat and Transfermarkt and cover 5,007 players between the 2018/19 and 2024/25 seasons.
+The 10\% most expensive players were excluded, since their prices are outliers and players who are already superstars fall outside the scope of this research.
+Players who played fewer than 90 minutes over the whole season were also excluded.
+Validation used an expanding window and a pre-registered protocol.
+In the test, the model explained 34\% of the variance of the log-return at $T+1$ and 38\% at $T+2$.
+In the buying decision, 66\% of the top predicted decile at $T+1$ exceeded the 22.2\% needed to cover 10\% buying and selling costs, against 21.7\% of the test players.
 Age was the main driver.
 Even so, on-field performance added predictive power to Transfermarkt at $T+1$, mainly at peak age, and category-specific models did not outperform a single model.
 In a cost-adjusted simulation, the model's portfolios beat random selection, momentum and buying the youngest players in every season.
@@ -45,19 +47,18 @@ Explainable machine learning helps a club rank whom to scout, not decide how muc
 
 \section{Introdução}
 
-No futebol europeu, os valores de transferência sobem, os clubes se endividam e as regras de sustentabilidade financeira ficam mais rígidas \cite{hill2026}.
-Nesse ambiente, clubes de médio porte e formadores recorrem ao \textit{player trading}, comprando atletas subavaliados para desenvolvê-los e revendê-los com ágio.
-O FC Midtjylland e o TSG Hoffenheim seguem essa lógica \textit{buy-low/sell-high} com apoio sistemático de dados \cite{muller2017}.
+No futebol europeu, os valores das transferências sobem cada vez mais, causando o endividamento dos clubes e enrijecendo as regras de sustentabilidade financeira \cite{hill2026}.
+Nesse cenário, clubes de médio porte e formadores recorrem ao \textit{player trading} com a estratégia \textit{buy-low/sell-high}, comprando atletas subavaliados para desenvolvê-los e revendê-los.
+Exemplos de clubes que seguem essa lógica com apoio estratégico de dados são o FC Midtjylland e o TSG Hoffenheim  \cite{muller2017}.
 
-A execução dessa estratégia depende de uma previsão: quais atletas, disponíveis hoje a preços compatíveis com o orçamento, valerão mais em uma ou duas temporadas.
-A literatura de valoração concentra-se, porém, em estimar o nível atual do valor de mercado ou do preço de transferência (\textit{nowcasting}), por regressão \cite{muller2017} ou por aprendizado de máquina \cite{mchale2023,khalife2025}.
-Estimar bem o nível não garante prever a variação.
+A literatura atual sobre o tema concentra-se, sobretudo, em estimar a faixa atual do valor de mercado ou do preço de transferência (\textit{nowcasting}), por regressão \cite{muller2017} ou por aprendizado de máquina \cite{mchale2023,khalife2025}.
+Porém, estimar bem o nível não garante prever a variação.
 Quando se comparam atletas numa mesma data, boa parte da diferença de valor vem de atributos que quase não mudam, como escala, reputação e posição.
 Na variação $\ln V_{i,T+k} - \ln V_{i,T}$, esses componentes se cancelam, e sobra o que muda de uma temporada para outra, um alvo bem mais ruidoso.
 Um $R^2$ de 0,3 a 0,4 na variação, portanto, não se compara aos 0,8 típicos dos modelos de nível.
 E quem treina um modelo para reproduzir o valor publicado herda também a inércia da plataforma, sujeita a ancoragem e a cascatas de informação \cite{herm2014,coates2022}.
 
-A avaliação enviesada e a baixa interpretabilidade dos modelos agravam essa lacuna.
+Tanto avaliações com viés quanto a baixa interpretabilidade dos modelos agravam essa lacuna.
 Em dados longitudinais, dividir a amostra aleatoriamente ou reutilizar o conjunto de teste durante o desenvolvimento gera métricas otimistas \cite{kaufman2011,kapoor2023}.
 Quem aprova uma contratação precisa entender por que um atleta foi recomendado; daí o uso do SHAP \cite{lundberg2017}, que decompõe cada previsão na soma das contribuições de cada variável.
 

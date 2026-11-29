@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -388,7 +389,9 @@ class Footnotes:
         self.next_id = 1
 
     @staticmethod
-    def _reference_run(tag: str, fid: int | None = None) -> etree._Element:
+    def _reference_run(tag: str, fid: int | None = None, custom: bool = False) -> etree._Element:
+        """Chamada da nota: ``w:footnoteReference``/``w:footnoteRef`` numerado ou, com ``tag`` "w:t",
+        o texto de uma chamada própria ("*")."""
         run = OxmlElement("w:r")
         rpr = OxmlElement("w:rPr")
         style = OxmlElement("w:rStyle")
@@ -398,24 +401,51 @@ class Footnotes:
         mark = OxmlElement(tag)
         if fid is not None:
             mark.set(qn("w:id"), str(fid))
+        if custom:
+            mark.set(qn("w:customMarkFollows"), "1")
         run.append(mark)
         return run
 
-    def add(self, paragraph: Paragraph, content: Runs, renderer: Renderer) -> None:
-        fid, self.next_id = self.next_id, self.next_id + 1
-        paragraph._p.append(self._reference_run("w:footnoteReference", fid))
-        note = OxmlElement("w:footnote")
-        note.set(qn("w:id"), str(fid))
+    def _text_run(self, text: str) -> etree._Element:
+        run = self._reference_run("w:t")
+        run[-1].text = text
+        return run
+
+    @staticmethod
+    def _note_paragraph(note: etree._Element) -> etree._Element:
         p = OxmlElement("w:p")
         ppr = OxmlElement("w:pPr")
         pstyle = OxmlElement("w:pStyle")
         pstyle.set(qn("w:val"), "FootnoteText")
         ppr.append(pstyle)
         p.append(ppr)
-        p.append(self._reference_run("w:footnoteRef"))
         note.append(p)
+        return p
+
+    def add(self, paragraph: Paragraph, content: Runs, renderer: Renderer, mark: str = "",
+            extra: Sequence[Runs] = ()) -> None:
+        """Nota numerada ou, com ``mark``, de chamada própria (fora da numeração do Word);
+        ``extra`` são parágrafos sem chamada que seguem o da nota."""
+        fid, self.next_id = self.next_id, self.next_id + 1
+        # chamada própria: o 1º caractere no run da referência, como o Word grava, e o resto num run
+        # seguinte, para o LibreOffice não repetir "**" no texto (na nota ele ainda repete)
+        head, tail = mark[:1], mark[1:]
+        reference = self._reference_run("w:footnoteReference", fid, custom=bool(mark))
+        if head:
+            reference.append(self._text_run(head)[-1])
+        paragraph._p.append(reference)
+        if tail:
+            paragraph._p.append(self._text_run(tail))
+        note = OxmlElement("w:footnote")
+        note.set(qn("w:id"), str(fid))
+        p = self._note_paragraph(note)
+        p.append(self._text_run(head) if head else self._reference_run("w:footnoteRef"))
+        if tail:
+            p.append(self._text_run(tail))
         self.root.append(note)
         renderer.add_runs(Paragraph(p, None), [Run(" ")] + list(content), size=SMALL_PT)
+        for runs in extra:
+            renderer.add_runs(Paragraph(self._note_paragraph(note), None), list(runs), size=SMALL_PT)
 
 
 # --------------------------------------------------------------------------------------------
@@ -469,15 +499,22 @@ class Renderer:
 
     def front(self) -> None:
         a = self.article
-        self.para(self.latex(a.title), size=TITLE_PT, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0)
+        # negrito no estilo inicial, e não no parágrafo, para o \textnormal do subtítulo valer
+        self.para(self.latex(a.title, bold=True), size=TITLE_PT, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0)
         self.blank()
         lines = [(name, note) for name, note in a.authors]
         if a.orientation:
             label, name, note = a.orientation
             lines.append((f"{label}: {name}", note))
-        for text, note in lines:                       # a nota de rodapé de cada autor é opcional
-            runs = self.latex(text) + ([Run(note=tuple(self.latex(note)))] if note else [])
-            self.para(runs, align=WD_ALIGN_PARAGRAPH.RIGHT, indent=0)
+        presentation = [self.latex(a.presentation)] if a.presentation else []
+        if presentation and not any(note for _, note in lines):   # sem outra nota, ela recebe o *
+            lines[-1], presentation = (lines[-1][0], a.presentation), []
+        noted = [k for k, (_, note) in enumerate(lines) if note]
+        for k, (text, note) in enumerate(lines):       # a nota de rodapé de cada autor é opcional
+            p = self.para(self.latex(text), align=WD_ALIGN_PARAGRAPH.RIGHT, indent=0)
+            if note:                                   # chamadas *, **, ...; a apresentação vem por último
+                self.footnotes.add(p, self.latex(note), self, mark="*" * (noted.index(k) + 1),
+                                   extra=presentation if k == noted[-1] else ())
         self.blank()
         self.para([Run("RESUMO")], size=TITLE_PT, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0)
         self.blank()

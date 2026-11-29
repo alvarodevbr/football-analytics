@@ -154,15 +154,28 @@
 \newcommand{\orientacao}[3][]{%
   \gdef\artigo@orientacao{#2: #3\artigo@nota{#1}\par}}
 \newcommand{\artigo@nota}[1]{\if\relax\detokenize{#1}\relax\else\footnote{#1}\fi}
+% \notaapresentacao{Artigo apresentado como ...}: nota de rodapé sem chamada, abaixo das notas dos autores
+\newcommand*{\artigo@apresentacao}{}
+\newcommand{\notaapresentacao}[1]{\gdef\artigo@apresentacao{#1}}
 \newcommand{\palavraschave}[1]{\gdef\artigo@palavraschave{#1}}
 \newcommand*{\artigo@keywords}{}
 \newcommand{\palavraschaveingles}[1]{\gdef\artigo@keywords{#1}}
+
+% chamadas das notas do cabeçalho em asteriscos (*, **, ...); as notas do texto começam em 1
+\newcommand*{\artigo@asteriscos}[1]{%
+  \ifnum#1>\z@ *\expandafter\artigo@asteriscos\expandafter{\the\numexpr#1-1\relax}\fi}
 
 \newcommand{\imprimircabecalho}{%
   \thispagestyle{artigo}%
   {\centering\ABNTEXsectionfont\ABNTEXsectionfontsize\imprimirtitulo\par}%
   \vspace{\artigolinha}%
-  {\raggedleft\artigo@autores\artigo@orientacao}%
+  {\renewcommand*{\thefootnote}{\artigo@asteriscos{\c@footnote}}%
+   \raggedleft\artigo@autores\artigo@orientacao
+   \ifx\artigo@apresentacao\@empty\else   % sem chamada, a nota não tem âncora própria no hyperref
+     \ifdefined\H@@footnotetext\let\@footnotetext\H@@footnotetext\fi
+     \renewcommand*{\thefootnote}{}\footnotetext{\artigo@apresentacao}%
+   \fi}%
+  \setcounter{footnote}{0}%
   \vspace{\artigolinha}%
 }
 

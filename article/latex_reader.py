@@ -8,8 +8,8 @@ número e as citações e referências seguem o formato que o biblatex-abnt impr
 
 Subconjunto aceito:
 
-* no preâmbulo: ``\titulo``, ``\adicionarautor``, ``\orientacao``, ``\palavraschave``,
-  ``\graphicspath`` e ``\addbibresource``; o restante do preâmbulo é ignorado;
+* no preâmbulo: ``\titulo``, ``\adicionarautor``, ``\orientacao``, ``\notaapresentacao``,
+  ``\palavraschave``, ``\graphicspath`` e ``\addbibresource``; o restante do preâmbulo é ignorado;
 * na estrutura:
   - ``\section`` e ``\subsection``, sem número na forma com ``*``;
   - ``\label``, ``\imprimircabecalho``, ``\printbibliography``, ``\newpage`` e ``\clearpage``;
@@ -291,6 +291,7 @@ class Article:
     refs: dict[str, str] = field(default_factory=dict)
     abstract_en: str = ""                           # ABSTRACT (ambiente ``abstract``), opcional
     keywords_en: str = ""                           # ``\palavraschaveingles``
+    presentation: str = ""                          # ``\notaapresentacao``: nota sem chamada no cabeçalho
 
     def runs(self, latex: str, **style: bool) -> Runs:
         return Inline(self).convert(latex, Style(**style))
@@ -316,13 +317,14 @@ def read_article(path: Path) -> Article:
     article = Article(meta.title, meta.authors, meta.orientation, meta.keywords, reader.abstract, blocks,
                       bibliography, path.parent)
     article.abstract_en, article.keywords_en = reader.abstract_en, meta.keywords_en
+    article.presentation = meta.presentation
     article.refs = number(blocks)
     return article
 
 
 class Preamble:
     def __init__(self, text: str, base: Path) -> None:
-        self.title, self.keywords, self.keywords_en = "", "", ""
+        self.title, self.keywords, self.keywords_en, self.presentation = "", "", "", ""
         self.authors: list[tuple[str, str]] = []
         self.orientation: tuple[str, str, str] | None = None
         self.graphics: list[Path] = [base]
@@ -341,6 +343,8 @@ class Preamble:
                 label, i = group(text, i)
                 person, i = group(text, i)
                 self.orientation = (label, person, note or "")
+            elif name == "notaapresentacao":
+                self.presentation, i = group(text, i)
             elif name == "palavraschave":
                 self.keywords, i = group(text, i)
             elif name == "palavraschaveingles":
