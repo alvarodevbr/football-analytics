@@ -20,14 +20,14 @@ COM APRENDIZADO DE MÁQUINA EXPLICÁVEL:\textnormal{ evidências para a estraté
 \begin{resumo}
 Clubes que adotam o modelo de \textit{player trading} precisam identificar, antes do mercado, os atletas que vão se valorizar.
 Este estudo avalia em que medida a variação do valor de mercado de jogadores de linha das cinco principais ligas europeias pode ser prevista uma e duas temporadas à frente ($T+1$ e $T+2$) com informação disponível ao fim da temporada de referência.
-Os dados são obtidos por meio de \textit{web scraping}, consultando e extraindo dados de fontes abertas como FBref, Sofascore, Understat e Transfermarkt. Ao todo, dados de 5.007 atletas foram obtidos entre as temporadas 2018/19 e 2024/25.
-Ficaram de fora os 10\% mais caros, cujo preço é um \textit{outlier} e exclui os atletas que já são superestrelas, já que eles não fazem parte do escopo da pesquisa. Além disso, quem jogou menos de 90 minutos ao longo de toda a temporada também foi excluído.
-Foram utilizadas janelas expandidas e protocolo pré-registrado para a validação, mostrando que o modelo explicou 34\% da variação do log-retorno em $T+1$ e 38\% em $T+2$.
+Os dados foram extraídos por \textit{web scraping} de quatro fontes públicas (FBref, Sofascore, Understat e Transfermarkt), entre as temporadas 2018/19 e 2024/25. 
+Ficaram de fora os 10\% mais caros, superestrelas cujo preço é um \textit{outlier} e que não fazem parte do escopo da pesquisa. Quem jogou menos de 90 minutos ao longo de toda a temporada também foi excluído. A amostra final após cortes contém dados de 5.007 atletas.
+Foram utilizados janela expandida e protocolo pré-registrado para a validação. No teste, o modelo explicou 34\% da variância do log-retorno em $T+1$ e 38\% em $T+2$.
 Na decisão de compra, 66\% do decil superior previsto em $T+1$ superou os 22,2\% necessários para cobrir custos de 10\% na compra e na venda, contra 21,7\% dos atletas do teste.
 A idade foi o principal determinante.
-Mesmo assim, a perfomance em campo contribuiu com potencial preditivo ao Transfermarkt em $T+1$, sobretudo no auge da carreira, e modelos divididos por categoriam não vencem um modelo único.
+Mesmo assim, o desempenho em campo contribuiu com potencial preditivo ao Transfermarkt em $T+1$, sobretudo no auge da carreira, e modelos divididos por categoria não superam um modelo único.
 Em simulação líquida de custos, as carteiras do modelo superaram o acaso, o \textit{momentum} e a compra dos atletas mais jovens em todas as temporadas.
-O aprendizado de máquina explicável indica ao clube quem observar, e não a determinar quanto pagar por cada jogador.
+O aprendizado de máquina explicável indica ao clube quem observar, e não quanto pagar por cada jogador.
 \end{resumo}
 
 \begin{abstract}
@@ -47,8 +47,8 @@ Explainable machine learning helps a club rank whom to scout, not decide how muc
 
 \section{Introdução}
 
-No futebol europeu, os valores das transferências sobem cada vez mais, causando o endividamento dos clubes e enrijecendo as regras de sustentabilidade financeira \cite{hill2026}.
-Nesse cenário, clubes de médio porte e formadores recorrem ao \textit{player trading} com a estratégia \textit{buy-low/sell-high}, comprando atletas subavaliados para desenvolvê-los e revendê-los.
+No futebol europeu, a alta dos valores de transferência aumentou o endividamento dos clubes e levou a regras mais rígidas de sustentabilidade financeira \cite{hill2026}.
+Nesse cenário, clubes de médio porte e formadores recorrem ao \textit{player trading} com a estratégia \textit{buy-low/sell-high}: compram atletas subavaliados para desenvolvê-los e revendê-los.
 Exemplos de clubes que seguem essa lógica com apoio estratégico de dados são o FC Midtjylland e o TSG Hoffenheim  \cite{muller2017}.
 
 A literatura atual sobre o tema concentra-se, sobretudo, em estimar a faixa atual do valor de mercado ou do preço de transferência (\textit{nowcasting}), por regressão \cite{muller2017} ou por aprendizado de máquina \cite{mchale2023,khalife2025}.
@@ -79,7 +79,7 @@ O estudo contribui em quatro frentes:
 
 Na revisão sistemática de \textcite{franceschi2024}, os determinantes do valor de um jogador dividem-se em características do atleta (idade, posição, desempenho e experiência), do contrato e do clube, além da popularidade.
 Salários e valores de mercado crescem com a idade até um pico e depois caem, em U invertido \cite{frick2007}.
-O desempenho é cada vez mais medido por métricas de eventos a cada 90 minutos.
+O desempenho passou a ser medido por métricas de eventos a cada 90 minutos.
 No topo da distribuição, porém, a economia das superestrelas \cite{rosen1981,lucifora2003} gera prêmios desproporcionais ao desempenho, e \textcite{muller2017} observaram que modelos baseados em dados superam as estimativas da comunidade justamente abaixo do percentil 90 dos valores.
 
 \textcite{hill2026} distinguem o valor de um atleta, associado ao desempenho em relação ao custo, do preço, resultado de uma negociação, e adaptam ao futebol as tipologias de valoração relativa e probabilística de \textcite{damodaran2012}, arcabouço em que este estudo se insere.
@@ -106,12 +106,11 @@ O vazamento e a seleção de modelos no próprio conjunto de teste inflam result
 
 Com base nos valores de Shapley da teoria dos jogos cooperativos, o SHAP decompõe cada previsão na soma das contribuições individuais das variáveis \cite{lundberg2017} e dispõe de cálculo exato para conjuntos de árvores \cite{lundberg2020}.
 Aplicada ao recrutamento, a decomposição permite ver quanto da recomendação de um atleta vem do desempenho e quanto vem da idade, do preço ou do contexto do clube.
-O SHAP tem, porém, dois limites.
-Ele descreve o modelo, e não causas, e reparte o crédito entre variáveis correlacionadas, de modo que nenhuma delas recebe todo o efeito que compartilham.
+O SHAP, porém, descreve o modelo, e não causas, e reparte o crédito entre variáveis correlacionadas, de modo que nenhuma delas recebe todo o efeito que compartilham.
 
 \section{Problema e objetivos}
 
-Para um clube que opera \textit{player trading}, o problema não é saber quanto um atleta vale hoje, mas se ele vai se valorizar o bastante, entre a compra e a revenda, para pagar a operação.
+Para um clube que opera \textit{player trading}, importa menos saber quanto um atleta vale hoje do que saber se ele vai se valorizar o bastante, entre a compra e a revenda, para pagar a operação.
 Daí a pergunta de pesquisa: com a informação disponível ao fim de $T$, em que medida é possível prever a variação absoluta ($\Delta V$) e percentual ($\Delta V\%$) do valor de mercado em $T+1$ e $T+2$ dos jogadores de linha das \textit{Big Five} entre os 90\% mais baratos e com ao menos 90 minutos, de modo a fundamentar decisões de recrutamento e revenda?
 
 O objetivo geral é desenvolver e validar modelos de aprendizado de máquina que prevejam essas variações e testá-los como apoio à decisão.
@@ -242,14 +241,14 @@ Como o encolhimento aproxima um jovem de poucos minutos e taxa alta de um titula
 
 Duas variáveis sintetizam a premissa \textit{buy-low}.
 O valor justo é a previsão de $\ln V_T$ pelo desempenho, pela idade, pela posição e pelo contexto, ajustada por \textit{gradient boosting} com validação cruzada dentro de cada temporada, agrupada por clube, para que nenhum companheiro de elenco entre no treino que avalia o atleta ($R^2$ fora da dobra de 0,77).
-O \textit{gap} de avaliação mede a diferença entre $\ln V_T$ e o valor justo, assumindo sinal negativo quando o atleta está subavaliado.
+O \textit{gap} de avaliação é a diferença entre $\ln V_T$ e o valor justo e fica negativo quando o atleta está subavaliado.
 Um segundo \textit{gap}, cujo valor justo considera apenas desempenho, idade e posição ($R^2$ de 0,68), isola o desconto associado a clubes mais modestos.
-Como $\ln V_T$, o valor justo e o \textit{gap} são linearmente dependentes, o valor justo ficou fora do vetor.
+O valor justo ficou fora do vetor, porque $\ln V_T$, o valor justo e o \textit{gap} são linearmente dependentes.
 O tempo restante de contrato também ficou fora, porque o Transfermarkt publica apenas o contrato vigente na data da coleta, e sua reconstrução em $T$ depende de eventos posteriores, o que antecipa o desfecho.
 
 \subsection{Validação temporal e pré-registro}
 
-Como a pergunta é de previsão, a validação segue o calendário.
+A validação segue o calendário, porque a pergunta é de previsão.
 Em janela expandida, cada dobra treina com todas as temporadas anteriores e testa na seguinte, de modo que o modelo nunca usa informação posterior à data em que o clube decidiria a compra.
 São seis dobras em $T+1$, com testes de 2019/20 a 2024/25, e quatro em $T+2$.
 Em $T+2$, descarta-se também a temporada entre treino e teste (purga), porque o alvo dela só é conhecido dois anos depois e ainda não existiria na data da decisão.
@@ -282,14 +281,14 @@ Os hiperparâmetros foram escolhidos por otimização bayesiana com processo gau
 \subsection{Magnitude e incerteza}
 
 Uma camada de magnitude converte o log-retorno previsto em $\Delta V\%$.
-Voltar do log com a exponencial subestima a média, e por isso o primeiro protocolo multiplicava a previsão recalibrada, com parâmetros $a$ e $b$, por um fator de correção por faixa etária, $f_g$, o \textit{smearing} de \textcite{duan1983}, tudo estimado apenas nas dobras anteriores (equação~\eqref{eq:smear}).
+Voltar do log com a exponencial subestima a média; para corrigir o viés, o primeiro protocolo multiplicava a previsão recalibrada, com parâmetros $a$ e $b$, por um fator de correção por faixa etária, $f_g$, o \textit{smearing} de \textcite{duan1983}, tudo estimado apenas nas dobras anteriores (equação~\eqref{eq:smear}).
 \begin{equation}
   \widehat{\Delta V\%}_i = f_g \exp\left(a + b\,\hat{y}_i\right) - 1
   \label{eq:smear}
 \end{equation}
 Primeiro, $a$ e $b$ saem da regressão de mínimos quadrados de $y$ em $\hat y$.
 Só depois se calcula $f_g$, a média de $\exp(y - a - b\hat y)$ em cada faixa, o que impede $f_g$ e $e^a$ de disputarem o nível.
-Como a variância dos resíduos cresce com a previsão e com o preço, um fator constante por faixa subestima a cauda direita \cite{manning2001}.
+Um fator constante por faixa subestima a cauda direita, porque a variância dos resíduos cresce com a previsão e com o preço \cite{manning2001}.
 Por isso, foram comparadas quatro alternativas, todas só com as dobras anteriores: um fator heterocedástico por decil de previsão, tercil de $\ln V_T$ e faixa; a forma da distribuição prevista por um CatBoost multiquantil de 20 níveis \cite{koenker1978}, aplicada à locação do \textit{ensemble}; a integração direta desses quantis; e um modelo em duas partes, com um classificador de saltos ($V_{T+k} \geq 2V_T$).
 A regra do protocolo escolhe a camada de menor erro absoluto médio entre $\Delta V\%$ previsto e observado por decil de previsão.
 Os intervalos de 80\% saem dos quantis desse mesmo CatBoost, ajustados por conformalização sequencial \cite{romano2019}.
@@ -317,7 +316,7 @@ Com esses custos, o atleta precisa se valorizar mais de 22,2\% para que a opera�
 \end{equation}
 Esse limiar define o que o artigo chama de \enquote{valorização significativa}.
 A AUC \cite{fawcett2006} mede quanto o modelo separa os atletas que o superam dos demais, e o escore de Brier \cite{brier1950} mede o erro das probabilidades previstas, calibradas por regressão isotônica \cite{zadrozny2002}, métricas fixadas no segundo protocolo.
-A probabilidade prevista provém da regressão ou da média de classificadores treinados diretamente nesse limiar (CatBoost, XGBoost e regressão logística), escolhendo-se a opção de menor Brier no desenvolvimento.
+A probabilidade prevista provém da regressão ou da média de classificadores treinados diretamente nesse limiar (CatBoost, XGBoost e regressão logística); entre as duas, ficou a de menor Brier no desenvolvimento.
 Dos quatro cenários secundários, o primeiro soma custos anuais de oportunidade ($r = 5\%$) e de carregamento ($c_h = 10\%$ de $V_T$), o que eleva o ponto de equilíbrio para $[(1 + c_b)(1 + r)^k + k\,c_h]/(1 - c_v) - 1$.
 O segundo paga pelo atleta a razão mediana entre taxa e $V_T$ observada nas transferências anteriores à decisão.
 O terceiro deixa de fora os dez elencos mais valiosos (universo comprável), e o quarto monta a carteira sob orçamento, por programação inteira.
@@ -360,15 +359,15 @@ O $R^2$ cresce com a janela de treino, de 0,19 na primeira dobra de $T+1$ a 0,30
 \end{table}
 
 Nos dois horizontes, o Ridge e os dois \textit{ensembles} ficam juntos no conjunto de confiança, o que mostra empate estatístico entre árvores e modelos lineares.
-Os hiperparâmetros-padrão também entregam o mesmo erro dos otimizados.
+Com os hiperparâmetros-padrão, o erro é o mesmo dos otimizados.
 O empate não decorre de o Ridge receber o valor justo estimado por \textit{gradient boosting}: sem os \textit{gaps}, quem mais perde são as árvores (+0,007 de RMSE de validação no CatBoost em $T+1$, contra +0,001 no Ridge), e o Ridge passa a superá-las (Apêndice~\ref{ap:robustez}).
-O poder preditivo, portanto, depende mais das variáveis do que do algoritmo.
+O poder preditivo depende mais das variáveis do que do algoritmo.
 
 A principal utilidade do modelo está na ordenação dos atletas.
 Somadas as dobras de teste de $T+1$, 64\% do decil superior previsto ganhou valor ($\Delta V\% > 0$), contra 1,5\% do decil inferior e 27,7\% na média; no teste de 2024/25, foram 71\%.
 As magnitudes são menos confiáveis, embora a camada escolhida (forma multiquantil em $T+1$ e fator heterocedástico em $T+2$) as tenha melhorado.
 No teste, essa camada reduz o erro médio entre $\Delta V\%$ previsto e observado por decil de 23 para 15 pontos percentuais em $T+1$ e de 26 para 18 em $T+2$, frente ao fator de Duan (Apêndice~\ref{ap:magnitude}).
-No decil superior de $T+1$, o modelo previu +189\% para uma valorização observada de +323\%, e os maiores saltos continuam, portanto, subestimados.
+No decil superior de $T+1$, o modelo previu +189\% para uma valorização observada de +323\%, e os maiores saltos continuam subestimados.
 O erro absoluto mediano da previsão mediana é de 21 pontos percentuais, e os intervalos de 80\% cobriram 83\% dos casos nos dois horizontes.
 
 \subsection{Hipóteses}
@@ -376,9 +375,8 @@ O erro absoluto mediano da previsão mediana é de 21 pontos percentuais, e os i
 O Quadro~\ref{qua:hipoteses}, ao fim desta seção, apresenta os vereditos, obtidos com os critérios do protocolo.
 
 A H1 é sustentada em $T+1$, mas não em $T+2$.
-Sem o desempenho de $T$ e $T-1$ e sem o valor justo, o erro de $T+1$ sobe de forma significativa.
-Uma sequência de modelos aninhados mostra o tamanho desse ganho.
-Nesse horizonte, o $R^2$ parte de 0,264 com idade, contexto e lesões, sobe para 0,300 ao incluir o nível de preço, chega a 0,308 com a trajetória no Transfermarkt e alcança 0,335 ao somar desempenho e valor justo; com o desempenho presente, a trajetória deixa de acrescentar informação.
+Sem o desempenho de $T$ e $T-1$ e sem o valor justo, o erro de $T+1$ sobe significativamente.
+Numa sequência de modelos aninhados nesse horizonte, o $R^2$ parte de 0,264 com idade, contexto e lesões, sobe para 0,300 ao incluir o nível de preço, chega a 0,308 com a trajetória no Transfermarkt e alcança 0,335 ao somar desempenho e valor justo; com o desempenho presente, a trajetória deixa de acrescentar informação.
 Esse ganho modesto sugere que parte do rendimento em campo ainda não está refletida nos valores publicados, em linha com um mercado parcialmente eficiente.
 
 A H2 não se confirma.
@@ -411,7 +409,7 @@ A heterogeneidade por idade e posição existe (H5), mas é mais bem capturada n
 
 A Figura~\ref{fig:shap} mostra as 20 variáveis mais importantes em $T+1$.
 A idade é o determinante isolado mais importante, com efeito quase linear, de cerca de +0,40 aos 19 anos a −0,22 aos 36.
-Em seguida vêm o \textit{gap} de avaliação, cujo efeito cresce de forma monotônica até +0,25 nos atletas mais subavaliados, e o $\ln V_T$, de efeito negativo: os mais caros tendem a se valorizar menos, o que condiz com a premissa \textit{buy-low}.
+Em seguida vêm o \textit{gap} de avaliação, cujo efeito cresce monotonicamente até +0,25 nos atletas mais subavaliados, e o $\ln V_T$, de efeito negativo: os mais caros tendem a se valorizar menos, o que condiz com a premissa \textit{buy-low}.
 Quando os valores SHAP são somados por grupo de variáveis, o desempenho tático-técnico responde por 27\% da explicação em $T+1$ e 24\% em $T+2$, contra 26\% e 34\% da demografia.
 O contexto do clube fica com 11\% e 7\%, sobretudo por causa do rebaixamento, e a disponibilidade física, com 4\% e 3\%; nela, estar lesionado em 30 de junho pesa contra o atleta.
 Entre as métricas de desempenho, as mais importantes são a nota do Sofascore e a regularidade e, nos atacantes, também as grandes chances, as finalizações e os dribles, que herdam o crédito quando a nota é retirada.
@@ -473,7 +471,7 @@ Uma carteira sorteada teria perdido 16\%.
 Mesmo sem os três maiores acertos de cada carteira, o ROI sem custos de $T+1$ fica acima de 37\% em todas as temporadas.
 O resultado também se mantém quando a compra usa o preço efetivo, e não $V_T$.
 Na mediana, as transferências observadas saíram por 0,86 de $V_T$, mas os jovens custaram mais, 1,11 fora da elite e 1,45 nos elencos de elite.
-Mesmo pagando essas razões, a carteira tem ROI de 45\% em $T+1$ e 78\% em $T+2$.
+Pagando essas razões, a carteira ainda tem ROI de 45\% em $T+1$ e 78\% em $T+2$.
 Frente à compra dos 10\% mais jovens, que captura apenas o prêmio da idade, o modelo ganha +32 pontos percentuais em $T+1$ e +41 em $T+2$.
 Comprar jovens titulares fora da elite rende muito menos, provavelmente porque titularidade e preço sobem juntos.
 
@@ -487,7 +485,7 @@ O modelo supera essa heurística em $T+1$, com 0,022 de AUC a mais (IC 95\%: 0,0
 O que ele acrescenta à idade aparece primeiro no auge da carreira (38\% a 43\% do decil superior pagaram a operação, contra 19\% a 26\% dos mais jovens da faixa, ou 37\% no teste de $T+2$).
 Aparece também no retorno e na probabilidade calibrada, com \textit{Brier skill} de 0,23 e 0,25 no teste e 71\% de acerto acima de 60\% de probabilidade em $T+1$.
 
-Ainda assim, o risco de carteira continua elevado.
+O risco de carteira continua elevado.
 Com orçamento de €~40 milhões, a programação inteira escolheu até seis atletas de €~2 a 15 milhões, diversificados por posição e idade.
 O ROI dessa carteira em $T+1$ foi de −20\% a +127\%, conforme a temporada, e as carteiras com ordem de compra aleatória perderam dinheiro em 74\% a 87\% dos sorteios.
 Penalizar os atletas de percentil 10 abaixo do ponto de equilíbrio concentrou a carteira, em vez de protegê-la: ela foi ótima no teste de $T+1$, mas perdeu 33\% no de $T+2$.
