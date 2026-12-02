@@ -46,11 +46,11 @@ Trechos atuais (linhas 23–30) e problemas:
 | "fontes **abertas como** FBref, Sofascore, Understat e Transfermarkt" | Transfermarkt e Sofascore não são dados abertos (têm termos de uso), e a seção "Disponibilidade" já diz "fontes públicas". "Como" indica lista incompleta, mas as fontes são exatamente essas quatro | "**quatro fontes públicas**, FBref, Sofascore, Understat e Transfermarkt" |
 | "Ao todo, dados de 5.007 atletas foram obtidos [...]. Ficaram de fora os 10% mais caros" | **Erro de lógica:** 5.007 é a amostra *depois* dos cortes (Tabela 1: 7.188 atletas nos registros brutos). Na ordem atual, o leitor entende que os 10% saíram dos 5.007 | Mover os 5.007 para depois das exclusões |
 | "cujo preço é um *outlier* **e exclui** os atletas" | O sujeito de "exclui" vira "preço" | "cujo preço é um *outlier*; **o corte exclui** os atletas" |
-| "janela**s** expandida**s**" | O corpo usa "janela expandida" (seções 2.3, 5 e 6.2) | "janela expandida" |
+| "janela**s** expandida**s**" | O corpo usa "janela expandida" (seções 4 e 6.2) | "janela expandida" |
 | "para a validação, **mostrando que** o modelo explicou" | O desenho da validação não "mostra" o resultado. Some também a informação de que o número é do teste | Separar: "[...] para a validação. **No teste**, o modelo explicou" |
-| "34% da **variação** do log-retorno" | O $R^2$ mede a fração da **variância**, e o próprio corpo diz "variância" (seção 8.1). "Variação" muda o sentido | "34% da **variância** do log-retorno" |
+| "34% da **variação** do log-retorno" | O $R^2$ mede a fração da **variância**, e o próprio corpo diz "variância" (seção 7.1). "Variação" muda o sentido | "34% da **variância** do log-retorno" |
 | "a **perfomance** em campo" | Grafia (*performance*). O artigo inteiro usa "desempenho" | "**o desempenho** em campo" |
-| "contribuiu com **potencial preditivo** ao Transfermarkt" | O termo da H1, da seção 8.2 e da conclusão é "poder preditivo"; "contribuiu com [...] ao" é regência estranha | "**agregou poder preditivo** ao Transfermarkt" |
+| "contribuiu com **potencial preditivo** ao Transfermarkt" | O termo da H1, da seção 7.2 e da conclusão é "poder preditivo"; "contribuiu com [...] ao" é regência estranha | "**agregou poder preditivo** ao Transfermarkt" |
 | "por **categoriam** não **vencem**" | Grafia e tempo verbal | "por **categoria** não **superaram**" |
 | "indica ao clube quem observar, e não **a determinar** quanto pagar" | Paralelismo quebrado ("indica [...] a determinar") | "indica ao clube quem observar, e não quanto pagar" |
 
@@ -138,16 +138,16 @@ Candidatos a corte, do mais fácil ao mais trabalhoso (estimativas aproximadas e
    da seção 6.2. Uma opção é apagar a seção e acrescentar à nota a frase "Os dados brutos de terceiros não
    são redistribuídos, mas o código os recoleta das fontes públicas." Economia de cerca de 5 linhas,
    contando o título. Antes, confirmar se a instituição exige essa seção.
-5. **Linhas 68–74 e 135–137:** as quatro contribuições da Introdução reaparecem no parágrafo da seção 5
+5. **Linhas 68–74 e 135–137:** as quatro contribuições da Introdução reaparecem no parágrafo da seção 4
    e no Quadro 1. Manter só uma das duas formulações. Economia de cerca de 4 a 5 linhas.
-6. **Linhas 512–518:** a conclusão repete os números do Resumo e da seção 8 ($R^2$, AUC, 66%, 38% a
+6. **Linhas 512–518:** a conclusão repete os números do Resumo e da seção 7 ($R^2$, AUC, 66%, 38% a
    43%). Manter os números uma vez só. Economia de cerca de 3 a 4 linhas.
 7. **Figuras 2 e 3** (linhas 436 e 505, `width=0.86\textwidth`): reduzir para `0.78\textwidth`. A
    economia depende da proporção das imagens e precisa ser medida no PDF. Conferir antes se os rótulos
    continuam legíveis.
 
 Os itens 1 a 6 somam cerca de 17 linhas, menos da metade do excesso. Com as figuras, o corte ainda fica
-abaixo de uma página. Atingir as 20 páginas exige cortes adicionais nas seções 6 e 8, ou rever a regra.
+abaixo de uma página. Atingir as 20 páginas exige cortes adicionais nas seções 6 e 7, ou rever a regra.
 Recompilar depois de cada rodada: a posição das figuras e tabelas muda a paginação.
 
 ---
