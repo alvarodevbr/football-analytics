@@ -1,0 +1,15 @@
+﻿horizonte,alternativa,rmse_val_alt,rmse_val_ensemble_global,dif_perda_media,p_valor,clusters,p_holm,troca
+T+1,Seg. 4 × 3 — CatBoost,0.52747,0.51850,0.00924,0.00000,488,0.00000,False
+T+1,Seg. 4 × 3 — Ridge,0.52921,0.51850,0.01114,0.00000,488,0.00000,False
+T+1,Seg. 3 × 3 — CatBoost,0.52752,0.51850,0.00935,0.00000,488,0.00000,False
+T+1,Seg. 3 × 3 — Ridge,0.52889,0.51850,0.01077,0.00000,488,0.00000,False
+T+1,Pooling 4 × 3 — Pooling parcial,0.51817,0.51850,-0.00033,0.12706,488,0.25412,False
+T+1,Pooling 3 × 3 — Pooling parcial,0.51828,0.51850,-0.00021,0.38014,488,0.38014,False
+T+1,Global com interações — Ensemble com interações restritas,0.51707,0.51850,-0.00157,0.00002,488,0.00006,True
+T+2,Seg. 4 × 3 — CatBoost,0.73378,0.72293,0.01585,0.00016,294,0.00078,False
+T+2,Seg. 4 × 3 — Ridge,0.74294,0.72293,0.02935,0.00000,294,0.00000,False
+T+2,Seg. 3 × 3 — CatBoost,0.73297,0.72293,0.01460,0.00036,294,0.00144,False
+T+2,Seg. 3 × 3 — Ridge,0.74439,0.72293,0.03148,0.00000,294,0.00000,False
+T+2,Pooling 4 × 3 — Pooling parcial,0.72235,0.72293,-0.00083,0.25270,294,0.25270,False
+T+2,Pooling 3 × 3 — Pooling parcial,0.72176,0.72293,-0.00168,0.02831,294,0.08492,False
+T+2,Global com interações — Ensemble com interações restritas,0.72379,0.72293,0.00126,0.08415,294,0.16831,False

@@ -1,0 +1,39 @@
+﻿horizonte,approach,modelo,RMSE_log_validacao,R2_log_validacao,spearman_validacao,top10_hit_rate_validacao
+T+1,Global,CatBoost,0.52149,0.23163,0.50310,0.61363
+T+1,Global,Ensemble (CatBoost + XGBoost + Ridge),0.51850,0.24034,0.51148,0.62288
+T+1,Global,Mediana do treino (ingênuo),0.55820,0.12035,0.41789,0.51786
+T+1,Global,OLS,0.51913,0.23654,0.48295,0.60104
+T+1,Global,Random Forest,0.52311,0.22672,0.49289,0.61353
+T+1,Global,Ridge,0.52264,0.22697,0.50328,0.62173
+T+1,Global,Ridge com coeficientes por faixa × posição,0.52252,0.22734,0.50229,0.63320
+T+1,Global,Sem variação,0.61598,-0.07413,,0.29202
+T+1,Global,XGBoost,0.52111,0.23273,0.50110,0.61336
+T+1,Global,XGBoost com interações restritas,0.51741,0.24329,0.50623,0.62087
+T+1,Global com interações,Ensemble com interações restritas,0.51707,0.24445,0.51261,0.62086
+T+1,Pooling 3 × 3,Pooling parcial,0.51828,0.24106,0.51210,0.62703
+T+1,Pooling 4 × 3,Pooling parcial,0.51817,0.24139,0.51231,0.62706
+T+1,Seg. 3 × 3,CatBoost,0.52752,0.21327,0.46892,0.59272
+T+1,Seg. 3 × 3,Mediana do treino (ingênuo),0.55974,0.11562,0.40924,0.52421
+T+1,Seg. 3 × 3,Ridge,0.52889,0.20950,0.47557,0.61043
+T+1,Seg. 4 × 3,CatBoost,0.52747,0.21319,0.46691,0.59581
+T+1,Seg. 4 × 3,Mediana do treino (ingênuo),0.55820,0.12035,0.41789,0.52421
+T+1,Seg. 4 × 3,Ridge,0.52921,0.20842,0.47437,0.60835
+T+2,Global,CatBoost,0.72559,0.31230,0.55427,0.62442
+T+2,Global,Ensemble (CatBoost + XGBoost + Ridge),0.72293,0.31713,0.55847,0.64375
+T+2,Global,Mediana do treino (ingênuo),0.77151,0.22309,0.47835,0.52973
+T+2,Global,OLS,0.73021,0.30305,0.53731,0.63500
+T+2,Global,Random Forest,0.72725,0.30902,0.55138,0.64550
+T+2,Global,Ridge,0.73202,0.29951,0.54560,0.63498
+T+2,Global,Ridge com coeficientes por faixa × posição,0.73306,0.29759,0.54329,0.62798
+T+2,Global,Sem variação,0.96036,-0.20326,,0.20710
+T+2,Global,XGBoost,0.72738,0.30871,0.55124,0.65075
+T+2,Global,XGBoost com interações restritas,0.72701,0.30946,0.55257,0.61915
+T+2,Global com interações,Ensemble com interações restritas,0.72379,0.31552,0.55771,0.64202
+T+2,Pooling 3 × 3,Pooling parcial,0.72176,0.31936,0.56066,0.64726
+T+2,Pooling 4 × 3,Pooling parcial,0.72235,0.31834,0.55938,0.64725
+T+2,Seg. 3 × 3,CatBoost,0.73297,0.29792,0.53949,0.62095
+T+2,Seg. 3 × 3,Mediana do treino (ingênuo),0.77569,0.21447,0.46531,0.52973
+T+2,Seg. 3 × 3,Ridge,0.74439,0.27574,0.51867,0.62080
+T+2,Seg. 4 × 3,CatBoost,0.73378,0.29681,0.53357,0.62270
+T+2,Seg. 4 × 3,Mediana do treino (ingênuo),0.77151,0.22309,0.47835,0.52973
+T+2,Seg. 4 × 3,Ridge,0.74294,0.27872,0.51968,0.62605

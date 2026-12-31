@@ -1,37 +1,37 @@
 ﻿atleta,variavel,shap
-Yoel Lago,Idade,0.29991
-Yoel Lago,% do valor do elenco,0.25655
-Yoel Lago,log V_T,0.22896
-Yoel Lago,Gap de avaliação,0.18228
-Yoel Lago,Idade²,0.13126
-Yoel Lago,Valor justo (log),0.03595
-Yoel Lago,Passes tentados /90,0.02941
-Yoel Lago,Distância ao pico de valor,0.02830
-Yoel Lago,Demais variáveis,0.09995
-Antonios Papadopoulos,% do valor do elenco,0.16707
-Antonios Papadopoulos,log V_T,0.12171
-Antonios Papadopoulos,Idade,0.12032
-Antonios Papadopoulos,Gap de avaliação,0.05907
-Antonios Papadopoulos,Idade²,0.05205
-Antonios Papadopoulos,Pontos/jogo da equipe,0.04164
-Antonios Papadopoulos,Variação do valor em 6 meses,0.03596
-Antonios Papadopoulos,% dos minutos possíveis,-0.02816
-Antonios Papadopoulos,Demais variáveis,0.12308
-Emil Krafth,Idade,-0.14526
-Emil Krafth,Gap de avaliação,0.13021
-Emil Krafth,Idade²,-0.05575
-Emil Krafth,log V_T,0.04455
-Emil Krafth,Liga,0.03597
-Emil Krafth,% do valor do elenco,0.02905
-Emil Krafth,Faixa etária,-0.02759
-Emil Krafth,Ranking de valor do elenco (Big Five),0.02661
-Emil Krafth,Demais variáveis,-0.04848
-Cristian Herrera,Idade,-0.25514
-Cristian Herrera,log V_T,0.21439
-Cristian Herrera,Gap de avaliação,0.13203
-Cristian Herrera,Idade²,-0.12633
-Cristian Herrera,% do valor do elenco,0.05760
-Cristian Herrera,npxG /90,0.04216
-Cristian Herrera,xG /90,0.03918
-Cristian Herrera,Gols sem pênaltis /90,-0.03612
-Cristian Herrera,Demais variáveis,-0.11811
+Jacobo Ramón,% do valor do elenco,0.28329
+Jacobo Ramón,Idade,0.22253
+Jacobo Ramón,Idade²,0.20115
+Jacobo Ramón,Gap de avaliação,0.19610
+Jacobo Ramón,Variação do valor em 6 meses,0.13426
+Jacobo Ramón,Valor de mercado em T (ln),0.07295
+Jacobo Ramón,Pontos/jogo da equipe,0.02505
+Jacobo Ramón,Anos desde o pico de valor,0.02419
+Jacobo Ramón,Demais variáveis,0.31979
+Edmond-Paris Maghoma,% do valor do elenco,0.24613
+Edmond-Paris Maghoma,Gap de avaliação,0.18624
+Edmond-Paris Maghoma,Variação do valor em 6 meses,0.09202
+Edmond-Paris Maghoma,Valor de mercado em T (ln),0.08557
+Edmond-Paris Maghoma,Idade²,0.08290
+Edmond-Paris Maghoma,Idade,0.07891
+Edmond-Paris Maghoma,Jogou nas Big Five em T−1,0.02384
+Edmond-Paris Maghoma,Anos desde o pico de valor,0.02369
+Edmond-Paris Maghoma,Demais variáveis,0.11562
+Adam Dźwigała,Gap de avaliação,0.09423
+Adam Dźwigała,Valor de mercado em T (ln),0.09106
+Adam Dźwigała,Idade²,-0.08942
+Adam Dźwigała,Idade,-0.08704
+Adam Dźwigała,Faixa etária,-0.02866
+Adam Dźwigała,P(desarmes + interc. no 3º quartil),0.02541
+Adam Dźwigała,Jogou nas Big Five em T−1,0.01966
+Adam Dźwigała,Gap de avaliação (só desempenho),0.01846
+Adam Dźwigała,Demais variáveis,0.04034
+Pierrick Capelle,Idade,-0.21145
+Pierrick Capelle,Idade²,-0.20450
+Pierrick Capelle,Valor de mercado em T (ln),0.16791
+Pierrick Capelle,Gap de avaliação,0.09631
+Pierrick Capelle,% do valor do elenco,0.04902
+Pierrick Capelle,Gap de avaliação (só desempenho),0.03638
+Pierrick Capelle,P(desarmes + interc. no 3º quartil),0.02668
+Pierrick Capelle,Jogou nas Big Five em T−1,0.02052
+Pierrick Capelle,Demais variáveis,-0.03277

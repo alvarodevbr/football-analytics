@@ -1,205 +1,170 @@
-# 05 — Interpretação (XAI) e Simulação *Buy-Low / Sell-High*
+# 05 — Interpretação e simulação (versão 4)
 
-**Notebook:** `notebooks/05_model_interpretation.ipynb` · **Código:** `src/football_analytics/interpretation.py`
-**Saídas:** `data/processed/shap_values_T{1,2}.parquet`, 10 figuras em
-`figures/05_model_interpretation/` e 9 tabelas em `tables/05_model_interpretation/`
+Notebook: `notebooks/05_model_interpretation.ipynb`. Tabelas em `tables/05_model_interpretation/` e
+figuras em `figures/05_model_interpretation/`. O relatório da v3 está em `archive/v3_2026-10-23/reports/`.
 
-[← Índice](README.md)
+## 1. Modelo explicado
 
-## 1. Método
+- **Componentes:**
+  - $T+1$: *ensemble* com interações restritas (CatBoost, XGBoost com `interaction_constraints` e Ridge
+    com coeficientes por faixa × posição);
+  - $T+2$: *ensemble* global.
+- **SHAP:** `interpretation.ensemble_shap`.
+  - TreeExplainer nas árvores e forma fechada no Ridge.
+  - As interações do Ridge são somadas à variável original, e a aditividade é verificada.
+  - Idade, idade² e faixa etária são somadas numa coalizão (`interpretation.coalition_shap`).
+- **Teste final da arquitetura final**, com ICs (`tab00_teste_final_arquitetura_final_ic95`):
 
-- **Modelo explicado:** o *ensemble* global final (média de CatBoost, XGBoost e Ridge), ajustado em
-  todas as temporadas com alvo.
-- **SHAP por componente:**
-  - **CatBoost e XGBoost:** `shap.TreeExplainer`;
-  - **Ridge:** forma fechada, $\phi_j = w_j(x'_j-\bar x'_j)$.
-
-  Os SHAP do *ensemble* são a média dos três, o que preserva a aditividade
-  $\hat y_i = \phi_0 + \sum_j\phi_{ij}$; ela é verificada numericamente.
-- **Variáveis categóricas:** as *dummies* de liga, faixa etária e posição são somadas de volta.
-- **Leitura das unidades:** em log-retorno, $\phi = +0{,}10$ equivale a cerca de +10,5% de variação
-  no valor.
-- **Leitura "por categoria":** agrega as explicações do modelo global dentro de cada categoria
-  C1–C12. Não são 12 modelos distintos, porque o notebook 04 mostrou que o global é superior.
-
-**Valor-base** ($\phi_0$): −0,159 em $T+1$ e −0,381 em $T+2$, ou seja, −15% e −32% de variação
-mediana. A desvalorização típica da amostra é o ponto de partida de toda previsão.
-
-## 2. Determinantes globais
-
-![Beeswarm T+1](figures/05_model_interpretation/fig01_shap_beeswarm_T1.png)
-
-| Bloco | Participação no $\vert\phi\vert$ total ($T+1$ / $T+2$) | Destaques |
+| Horizonte | $R^2$ | $\rho$ |
 |---|---|---|
-| Demográfico | 27% / 35% | idade, idade², faixa etária |
-| Desempenho tático-técnico | 32% / 24% | % dos minutos possíveis, nota Sofascore, xG/90, finalizações |
-| Trajetória do valor | 20% / 24% | gap de avaliação, valor justo, variação em 6 meses, revisões, *momentum* |
-| Mercado | 14% / 11% | $\log V_T$ (efeito negativo), % do valor do elenco, *ranking* do elenco |
-| Contexto | 7% / 5% | pontos/jogo da equipe, liga, regime de mercado |
+| $T+1$ | 0,337 [0,304; 0,369] | 0,570 [0,536; 0,601] |
+| $T+2$ | 0,382 [0,341; 0,416] | 0,608 [0,570; 0,643] |
 
-As variáveis mais importantes em $T+1$, em ordem, são: idade, $\log V_T$, idade², **gap de
-avaliação**, variação do valor em 6 meses, pontos/jogo da equipe, % do valor do elenco e variação
-da participação nos minutos. Em $T+2$, o gap de avaliação sobe para 3º lugar.
+## 2. Determinantes (`tab01`, `tab01b`, `fig01`, `fig02`)
 
-![Beeswarm T+2](figures/05_model_interpretation/fig02_shap_beeswarm_T2.png)
+- **Coalizão etária.** É a maior contribuição: média de $|\phi|$ de 0,21 em $T+1$ e 0,38 em $T+2$.
+- **Gap de avaliação e nível de preço.** Seguem o gap (0,050 e 0,070), $\ln V_T$ (0,041 e 0,072), a
+  variação do valor em 6 meses, a variação da participação nos minutos e a nota do Sofascore.
+- **Grupos ($T+1$ / $T+2$).**
 
-## 3. Determinantes ao longo da carreira (12 categorias)
+| Grupo | $T+1$ | $T+2$ |
+|---|---|---|
+| Desempenho | 26,5% | 23,6% |
+| Demografia | 26,3% | 34,3% |
+| Contexto | 10,5% | 7,4% |
+| Defasagem | 9,5% | 8,8% |
+| Mercado | 8,4% | 9,9% |
+| Valor justo | 7,6% | 7,2% |
+| Dinâmica de mercado | 7,3% | 6,1% |
+| Disponibilidade física | 3,8% | 2,8% |
 
-![Grupos por categoria](figures/05_model_interpretation/fig03_grupos_por_categoria.png)
+- **Sem a nota do Sofascore.** O crédito passa a grandes chances perdidas, % de jogos completos, duelos
+  aéreos e finalizações.
+- **Figura 1.** Rótulo $\ln V_T$, convenção de cores do shap (vermelho = alto) e coalizão etária.
 
-Participação em $T+1$, em % do $\vert\phi\vert$ total de cada categoria:
+## 3. Carreira e H5 (`tab02`, `tab02b`, `tab02c`, `fig03`, `fig03b`)
 
-| Faixa | Demografia | Desempenho | Trajetória | Mercado |
-|---|---|---|---|---|
-| 16–23 (C1–C3) | 29–31 | 28–33 | 19–21 | 12–14 |
-| 24–28 (C4–C6) | **15–17** | **35–41** | **22–24** | 14–15 |
-| 29–32 (C7–C9) | 30–33 | 29–35 | 18–19 | 11–12 |
-| 33+ (C10–C12) | **37–40** | 25–32 | 15–16 | 11–15 |
+**Participação em $T+1$** (Figura 2, agora com rótulos "DEF 16–23" etc. e os dois horizontes no título):
 
-- **No auge** (24–28), o desempenho e a trajetória do valor têm o maior peso.
-- **Nos veteranos**, a idade domina e o desempenho pesa menos.
-- **Por posição**, os atacantes dependem mais das métricas ofensivas em todas as faixas (13–17%,
-  contra 8–11%).
-- **Em $T+2$**, os pesos se deslocam para idade, gap e trajetória (desempenho: 17–32%).
+| Faixa | Desempenho | Demografia |
+|---|---|---|
+| 24–28 | 29–35% | 14–16% |
+| 33+ | 19–27% | 36–40% |
 
-**Confronto com a especificação.** A especificação, apoiada em Khalife et al. (2025), previa que o
-rendimento operacional governasse a valoração dos veteranos. Os dados indicam o contrário: para os
-atletas de 33 anos ou mais, a idade explica cerca de 40% da variação prevista. O mercado premia o
-desempenho sobretudo enquanto ele sinaliza trajetória futura.
+**H5 sustentada.** A diferença auge − veteranos é de +9,6 p.p. [9,2; 10,0] em $T+1$ e +9,5 p.p.
+[9,1; 9,9] em $T+2$.
 
-![Top 5 por categoria](figures/05_model_interpretation/fig04_top5_por_categoria.png)
+**Estabilidade entre dobras.** A diferença fica entre 7,4 e 9,1 p.p. e entre 7,7 e 9,6 p.p. O $\tau$ de
+Kendall médio é de 0,59 e 0,64.
 
-A tabela `tab03_top3_shap_por_categoria.csv`, equivalente da coluna "SHAP Top 3" da Tabela 6.1 da
-especificação, mostra que idade, idade² e $\log V_T$ lideram todas as categorias. O gap de
-avaliação aparece em 3º lugar entre os 24–28 anos ($T+1$) e em todas as faixas até 32 anos ($T+2$).
+## 4. H3 (`tab11`, `tab11b`)
 
-## 4. Variáveis tático-técnicas mais determinantes
+**Quintis extremos do gap, no teste:**
 
-![Desempenho por posição](figures/05_model_interpretation/fig05_desempenho_por_posicao.png)
+| Horizonte | Mais subavaliado | Mais sobreavaliado | ICs |
+|---|---|---|---|
+| $T+1$ | −10,0% [−14,3; 0,0] | −20,0% [−25,0; −16,7] | disjuntos |
+| $T+2$ | −25,0% | −40,0% | tocam-se em −33,3% |
 
-**Nas três posições,** lideram a **participação e a regularidade**: % dos minutos possíveis,
-partidas, % de jogos completos e nota média do Sofascore, todas com efeito (+).
+**Correlação parcial.** −0,20 e −0,13. Com o gap só de desempenho, −0,19 e −0,11.
 
-**Por posição:**
+## 5. Carteiras e H4 (`tab06`, `tab07`, `tab07b`, `tab07c`, `fig08`)
 
-| Posição | Métricas de destaque |
+**Cenário principal da v4.** Custos de 10% + 10%; aposentadoria ou falta de clube valem zero, avaliação
+antiga vale o último valor. ROI médio das temporadas, todos os candidatos:
+
+| Estratégia | $T+1$ | $T+2$ |
+|---|---|---|
+| Modelo | **58,1%** | **96,7%** |
+| Modelo prudente (P10) | 29,4% | 65,2% |
+| 10% mais jovens | 25,9% | 55,5% |
+| Jovens titulares | −1,2% | 5,0% |
+| *Momentum* | 9,2% | 15,5% |
+| Jovens 16–23 ao acaso | 6,5% | 21,8% |
+| Aleatória | −19,1% | −24,3% |
+
+- **Teste do sinal.** O modelo vence o acaso em 6 de 6 temporadas ($p$ = 0,016) e 4 de 4 ($p$ = 0,06).
+  Supera as heurísticas e o acaso em todas as temporadas, universos e cenários.
+- **Única exceção.** Em três temporadas do cenário de preço observado na faixa de € 2–15 mi, a variante
+  "prudente" do próprio modelo rende mais que ele.
+- **Alfa sobre os 10% mais jovens:** +32 p.p. e +41 p.p.
+
+| Cenário ou universo | $T+1$ | $T+2$ |
+|---|---|---|
+| Universo comprável (sem os 10 elencos mais valiosos) | 61,9% | 104,4% |
+| Faixa de € 2–15 mi | 41,0% | 70,2% |
+| Carregamento (5% a.a. + 10% de $V_T$ a.a.) | 38,5% | 53,1% |
+| Preço de aquisição observado | 45,2% | 77,7% |
+| Média simples (não ponderada) dos retornos | 136% | 219% |
+
+**Preço de aquisição observado.** A mediana de taxa/$V_T$ nas vendas definitivas é 0,86. Por grupo:
+- jovens: 1,11 fora da elite e 1,45 nos elencos de elite;
+- 24–28: 0,82 fora da elite;
+- 29–32: 0,58 fora da elite;
+- 33+: 0,63 fora da elite.
+
+**Teste de 2024/25.** ROI de 108% contra −16% ao acaso.
+
+**Concentração.** Sem os 3 maiores acertos, o ROI sem custos fica acima de 37% em todas as temporadas de
+$T+1$.
+
+## 6. Orçamento e risco (`tab08`, `tab08b`, `fig09`)
+
+**Mochila por programação inteira** (`interpretation.budget_milp`): € 40 mi já com o custo de compra, até
+6 atletas de € 2–15 mi, no máximo 2 por posição e 3 por faixa.
+- $T+1$:
+  - ROI de −20% a +127% entre as temporadas;
+  - 56% de média no desenvolvimento, com P(perda) de 29%;
+  - 125% no teste.
+- $T+2$: 115% no desenvolvimento e 197% no teste.
+- As carteiras aleatórias perdem em 74–87% dos sorteios.
+
+**Penalidade de risco** (λ = 1, escolhido no desenvolvimento).
+- Ela concentra a carteira.
+- Melhora o desenvolvimento (65% e 176%) e o teste de $T+1$ (220%, 4 atletas).
+- No teste de $T+2$, perde 33% (3 atletas).
+- Não é robusta.
+
+## 7. Regra de compra (métricas pré-registradas na v4; `tab13`–`tab15c`, `fig12`)
+
+**Taxa-base de pagar a operação.** 21,7% no teste de $T+1$ e 21,4% no de $T+2$.
+
+| Métrica (teste) | $T+1$ | $T+2$ |
+|---|---|---|
+| AUC do modelo | 0,824 [0,804; 0,843] | 0,831 [0,810; 0,852] |
+| AUC dos 10% mais jovens | 0,802 | 0,835 |
+| Modelo − mais jovens | +0,022 [0,011; 0,035] | −0,004 [−0,018; 0,008] |
+| Decil superior que pagou: modelo | 65,5% | 56,9% |
+| Decil superior que pagou: escore do protocolo | 65,5% | 63,1% |
+| Decil superior que pagou: 10% mais jovens | 55,8% | 63,1% |
+| *Brier skill* da probabilidade calibrada | 0,23 | 0,25 |
+
+- **Probabilidade acima de 60% ($T+1$).** 71% de acerto.
+- **Limiar com custo de carregamento** (39,4% e 57,0%). 61% do decil superior de $T+1$ o superam, contra
+  uma taxa-base de 18%.
+- **Figura 3.** Hastes de IC de Wilson e histograma das probabilidades.
+
+## 8. Lista de observação e lista prospectiva
+
+**Lista de observação** (`tab09`, `fig10`): 15 maiores oportunidades de € 2–15 mi em 30/06/2025.
+- 73% se valorizaram; ROI de 252% sem custos e 188% no cenário principal; 80% dentro do intervalo de 80%.
+- Nove são de elencos de elite.
+
+**Lista prospectiva** (`tab12_lista_prospectiva_2425_T2`): 2024/25 → 30/06/2027.
+- Emitida com os modelos de `8883da8`.
+- As camadas de magnitude e conformal são reaplicadas como uma dobra seguinte, com o histórico das
+  previsões fora da amostra.
+
+## 9. Apêndices do artigo
+
+**Sensibilidade ao teto de preço** (`tab16`, `fig13`):
+
+| Teto de $V_T$ | AUC no teste ($T+1$) |
 |---|---|
-| Atacante | xG/90, npxG/90, gols − npxG/90 (finalização acima do esperado), finalizações/90 |
-| Meio-campista | dribles certos/90, xA/90, finalizações/90; "vezes driblado" com efeito (−) |
-| Defensor | finalizações e dribles: o mercado premia participação ofensiva |
+| € 5 mi | 0,86 |
+| p90 | 0,82 |
 
-Os efeitos (−) de xG + xA/90 e de minutos absolutos são **condicionais** a variáveis correlacionadas
-(xG/90, % dos minutos), e não devem ser lidos isoladamente.
+O ROI do decil superior é maior entre os mais baratos.
 
-## 5. Dependências
-
-![Dependência](figures/05_model_interpretation/fig06_dependencia_shap.png)
-
-- **Idade:** efeito praticamente linear, de cerca de +0,25 aos 18 anos a −0,25 aos 35, com
-  cruzamento do zero por volta dos 27.
-- **Gap de avaliação:** efeito monotônico e assimétrico. Os mais subavaliados recebem até +0,15 a
-  +0,20 (≈ +16% a +22%), e os sobreavaliados, no máximo −0,10. A correção é mais forte para quem
-  está barato.
-- **% dos minutos possíveis e nota:** relações lineares positivas. Entre jogar 10% e 90% dos
-  minutos, a diferença é de cerca de 7 p.p. de valorização.
-- ***Momentum* anual:** efeito pequeno e com reversão após saltos extremos. A variação de seis meses
-  carrega a continuidade.
-- **Distância ao pico:** atletas no pico recebem efeito positivo. Os que já estão em declínio não
-  recebem expectativa de recuperação.
-
-## 6. Explicações individuais
-
-![Waterfall](figures/05_model_interpretation/fig07_waterfall_exemplos.png)
-
-Atleta de maior valorização esperada em cada faixa, na previsão fora da amostra de 30/06/2024:
-
-| Atleta | Faixa | $V_T$ | Previsto (mediana / esperança) | IC 80% | Realizado |
-|---|---|---|---|---|---|
-| Yoel Lago (Celta) | 16–23 | € 0,2 mi | +168% / +268% | −38% a +785% | **+400%** |
-| Antonios Papadopoulos (Dortmund) | 24–28 | € 1,0 mi | +47% / +61% | −37% a +208% | **+250%** |
-| Emil Krafth (Newcastle) | 29–32 | € 2,5 mi | −14% / −7% | −54% a +31% | **−20%** |
-| Cristian Herrera (Las Palmas) | 33+ | € 0,3 mi | −17% / −13% | −61% a +13% | **−33%** |
-
-Nas faixas de 29 anos ou mais, até o melhor caso tem previsão negativa: a idade domina as
-contribuições positivas.
-
-## 7. Simulação de recrutamento (*backtest* fora da amostra)
-
-Em cada temporada de teste, a carteira compra 10% dos candidatos pelo $V_T$ e é avaliada em $T+k$,
-com as previsões fora da amostra do notebook 04. O **ROI da carteira** é $\sum\Delta V/\sum V_T$.
-
-![Backtest](figures/05_model_interpretation/fig08_backtest_estrategias.png)
-
-| ROI médio das temporadas | Modelo | Modelo prudente (P10) | *Momentum* | Juventude | Aleatória |
-|---|---|---|---|---|---|
-| $T+1$, todos os candidatos | **61%** | 33% | 28% | 27% | −3% |
-| $T+1$, faixa de € 2–15 mi | **59%** | 41% | 35% | 30% | −2% |
-| $T+2$, todos os candidatos | **153%** | 95% | 49% | 56% | −4% |
-| $T+2$, faixa de € 2–15 mi | **113%** | 81% | 67% | 64% | −1% |
-
-- **Superioridade em todas as combinações:** o modelo vence em todas as 14 combinações de
-  temporada, universo e horizonte.
-- **Taxa de valorização da carteira:** 53–57% em $T+1$ e 58–67% em $T+2$, contra cerca de 25% ao
-  acaso.
-- **Perdas graves (< −50%):** 3–4% em $T+1$.
-- **Calibração da carteira:** o ROI previsto subestima o realizado (53% contra 61% em $T+1$; 103%
-  contra 153% em $T+2$). O modelo é **conservador**.
-
-## 8. Cenário de orçamento e risco
-
-Clube médio: € 40 mi por janela, até 6 atletas de € 2–15 mi, comprados em ordem de retorno esperado.
-A referência são 2.000 carteiras com ordem de compra aleatória. O risco do modelo é estimado por
-*bootstrap* dos atletas selecionados.
-
-![Orçamento e risco](figures/05_model_interpretation/fig09_orcamento_risco.png)
-
-| Temporada ($T+1$) | Investimento | ROI do modelo | Percentil vs. aleatório | P(perda) do modelo |
-|---|---|---|---|---|
-| 2020/21 | € 19,0 mi | −3% | 64 | 57% |
-| 2021/22 | € 16,5 mi | +185% | 99,7 | 0% |
-| 2022/23 | € 20,5 mi | +215% | 99,9 | 0% |
-| 2023/24 | € 17,0 mi | +77% | 96,3 | 16% |
-
-**Carteiras aleatórias:**
-- ROI médio próximo de zero;
-- P(perda) de 57–67%;
-- VaR a 5% de cerca de −38% e CVaR de cerca de −44%.
-
-Em $T+2$, o modelo fica no percentil ≥ 99,9 em todas as temporadas.
-
-**Implicação gerencial.** O modelo desloca a distribuição de retorno para a direita, mas uma carteira
-de 6 atletas continua exposta a choques de mercado. Em 2020/21, logo após a revisão de valores da
-pandemia, o ROI foi de −3%. A recomendação combina a previsão com o intervalo de 80% e com
-diversificação por posição e faixa etária.
-
-## 9. Mapa de oportunidades e lista de observação (2023/24)
-
-![Mapa de oportunidades](figures/05_model_interpretation/fig10_mapa_oportunidades.png)
-
-O mapa posiciona cada atleta pelo retorno esperado e pelo cenário pessimista (P10). Na lista das 15
-maiores oportunidades de € 2–15 mi apontadas em 30/06/2024 (`tab09`), **53% se valorizaram** até
-30/06/2025, e o **ROI da lista foi de 132%**.
-
-| Destaques | $V_T$ → $V_{T+1}$ |
-|---|---|
-| Abdukodir Khusanov (Lens) | € 2,5 mi → € 35 mi |
-| Jon Aramburu (Real Sociedad) | € 2,5 mi → € 15 mi |
-| Senny Mayulu (PSG) | € 5 mi → € 15 mi |
-| Conor Bradley (Liverpool) | € 15 mi → € 30 mi |
-| Edan Diop (Monaco) | € 2 mi → € 0,6 mi |
-
-O retorno vem de poucos acertos grandes, com perdas limitadas: o P10 fica em torno de −40%.
-
-## 10. Conclusões para o artigo
-
-1. A valorização futura é explicada por idade, preço, trajetória do valor e desempenho, nessa ordem
-   de magnitude. O **gap de avaliação** é o determinante mais alinhado à lógica *buy-low*.
-2. O desempenho importa mais no **auge da carreira**. Para veteranos, a idade domina, o que
-   contraria a premissa da especificação.
-3. A estratégia baseada no modelo **supera** heurísticas e o acaso em todas as temporadas, com ROI de
-   valor de mercado de 59–61% em $T+1$ e 113–153% em $T+2$.
-4. O risco de carteiras concentradas permanece e deve ser gerido com os intervalos de previsão.
-
-**Ressalvas.** O SHAP descreve o modelo, não relações causais. O ROI é de **valor de mercado**, sem
-custos de transação, salários nem a diferença entre valor estimado e preço pago. As simulações são
-retrospectivas.
+**Coerência entre horizontes** (`tab17`): correlação entre $\hat y_1$ e $\hat y_2$ de 0,95–0,98; mesmo
+sinal em 88–95% dos casos.
